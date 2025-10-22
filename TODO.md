@@ -1,0 +1,2 @@
+- [x] Update User model to use Laravel\Sanctum\HasApiTokens instead of Laravel\Passport\HasApiTokens
+- [x] Update AuthController to use ->plainTextToken instead of ->accessToken for Sanctum compatibility

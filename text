@@ -1,0 +1,556 @@
+Installer Laravel
+
+Configurer la base de données (PostgreSQL)
+
+Installer Laravel Debugbar : composer require barryvdh/laravel-debugbar --dev
+
+Configurer Git et créer .gitignore
+
+Créer les branches (dev/v1.0.0, production)
+
+Configurer CORS dans config/cors.php
+
+Créer le modèle Eloquent client avec migration et factory
+
+Modifier la migration Client
+
+Créer  migration, factory, seeder
+
+Configurer les UUID comme clé primaire
+
+Définir la relation avec Client
+
+Ajouter les validations dans une Request personnalisée
+
+Créer le Factory pour les tests
+
+Créer le Seeder avec données de test
+
+Ajouter les index de base de données
+
+Créer le modèle Eloquent Compte
+
+Créer le modèle, migration, factory, seeder
+
+Configurer les UUID comme clé primaire
+
+Générer automatiquement le numero a l'aide d'un Mutator
+
+Ajouter les validations dans une Request personnalisée
+
+Ajouter la Relation client
+
+Créer le Factory pour les tests
+
+Créer le Seeder avec données de test
+
+Ajouter les index de base de données
+
+1-Admin peut recuperer la liste de tous les comptes
+2-Client peut recuperer la liste de ses comptes
+
+Base URL
+
+http://api.banque.example.com/api/v1
+
+
+Lister tous les comptes
+
+GET /api/v1/comptes
+
+Query Parameters
+
+- page : Numéro de page (default: 1)
+
+- limit : Nombre d'éléments par page (default: 10, max: 100)
+
+- type : Filtrer par type (epargne, cheque)
+
+- statut : Filtrer par statut (actif, bloque, ferme)
+
+- search : Recherche par titulaire ou numéro
+
+- sort : Tri (dateCreation, solde, titulaire)
+
+- order : Ordre (asc, desc)
+
+Request
+
+GET  /api/v1/comptes.page=1&limit=10&type=epargne&statut=actif& sort=dateCreation&order=desc
+
+Host: api.banque.example.com
+
+Authorization: Bearer {token}
+
+Accept: application/json
+
+Response
+
+{
+
+"success": true,
+
+"data": [
+
+{
+
+"id": "550e8400-e29b-41d4-a716-446655440000",
+
+"numeroCompte": "C00123456",
+
+"titulaire": "Amadou Diallo",
+
+"type": "epargne",
+
+"solde": 1250000,
+
+"devise": "FCFA",
+
+"dateCreation": "2023-03-15T00:00:00Z",
+
+"statut": "bloque",
+
+"motifBlocage": "Inactivité de 30+ jours",
+
+"metadata": {
+
+"derniereModification": "2023-06-10T14:30:00Z",
+
+"version": 1
+
+}
+
+}
+
+],
+
+"pagination": {
+
+"currentPage": 1,
+
+"totalPages": 3,
+
+"totalItems": 25,
+
+"itemsPerPage": 10,
+
+"hasNext": true,
+
+"hasPrevious": false
+
+},
+
+"links": {
+
+"self": "/api/v1/comptes?page=1&limit=10",
+
+"next": "/api/v1/comptes?page=2&limit=10",
+
+"first": "/api/v1/comptes?page=1&limit=10",
+
+"last": "/api/v1/comptes?page=3&limit=10"
+
+}
+
+}
+
+Creer un Controller pour recuperer  la request et retourner la response
+
+Créer la structure des routes dans routes/api.php
+
+Grouper par version (v1)
+
+Creer des Ressource pour les donnees retournees par la Response
+
+Configurer le CORS
+
+Definir un Trait Global pour la definition du format de la Response
+
+Definir les Exceptions Personnalisees
+
+Documenter chaque route
+
+Appliquer la Securite
+
+Appliquer le RateLimit
+
+
+Créer un nouveau compte
+
+Lors de la creation d’un compte on effectue les actions suivantes :
+
+On verifie l’existence du client
+
+Si le client n’existe pas on le cree en generant :
+
+Un Password
+
+Un code
+
+Cree le compte en lui generant:
+
+un numero de compte
+
+On Envoie un mail d’authentification avec le Mot de passe
+
+On envoie par SMS le code
+
+NB : Ce code devra etre saisi apres chaque connexion du client
+
+http://api.banque.example.com/api/v1
+
+Request Header
+
+POST /api/v1/comptes
+
+Host: api.banque.example.com
+
+Authorization: Bearer {token}
+
+Accept: application/json
+
+Content-Type: application/json
+
+Request Body
+
+{
+
+"type": "cheque",
+
+"soldeInitial": 500000,
+
+"devise": "FCFA",
+
+"solde":10000
+
+"client": {
+
+"id":null|1
+
+"titulaire":"Hawa BB Wane"
+
+"nci":""
+
+"email": "cheikh.sy@example.com",
+
+"telephone": "+221771234567",
+
+"adresse": "Dakar, Sénégal"
+
+}
+
+}
+
+Regles de Validation
+
+Tous les champs sont obligatoires
+
+Telephone est unique est respecte les criteres d'un telephone portale Senegalais
+
+Solde a la creation est superieur ou egal a 10000
+
+Le email est unique
+
+Le numero de Telephone est unique et respecte les regles d'un nci Senegalais
+
+Response(201 Created)
+
+{
+
+"success": true,
+
+"message": "Compte créé avec succès",
+
+"data": {
+
+"id": "660f9511-f30c-52e5-b827-557766551111",
+
+"numeroCompte": "C00123460",
+
+"titulaire": "Cheikh Sy",
+
+"type": "cheque",
+
+"solde": 500000,
+
+"devise": "FCFA",
+
+"dateCreation": "2025-10-19T10:30:00Z",
+
+"statut": "actif",
+
+"metadata": {
+
+"derniereModification": "2025-10-19T10:30:00Z",
+
+"version": 1
+
+}
+
+}
+
+}
+
+
+Response (400 Bad Request)
+
+{
+
+"success": false,
+
+"error": {
+
+"code": "VALIDATION_ERROR",
+
+"message": "Les données fournies sont invalides",
+
+"details": {
+
+"titulaire": "Le nom du titulaire est requis",
+
+"soldeInitial": "Le solde initial doit être supérieur à 0"
+
+}
+
+}
+
+}
+
+Realisation
+
+Creer un Controller pour recuperer  la request et retourner la response
+
+Créer la structure des routes dans routes/api.php
+
+Grouper par version (v1)
+
+Creer une Regle qui valide le nci
+
+Creer une Regle qui valide le Telephone
+
+Creer des Request Personnalises(Ajouter les règles de validation, Personnaliser les messages d'erreur)
+
+Documenter chaque route
+
+Appliquer la Securite
+
+
+
+Récupérer un compte spécifique
+
+
+1-Admin peut recuperer  un compte a partir de l’id
+2-Client peut recuperer  un de ses comptes par id
+
+Base URL
+
+http://api.banque.example.com/api/v1
+
+
+GET  /api/v1/comptes/{compteId}
+
+Host: api.banque.example.com
+
+Authorization: Bearer {token}
+
+Accept: application/json
+
+Response
+
+{
+
+"success": true,
+
+"data": {
+
+"id": "550e8400-e29b-41d4-a716-446655440000",
+
+"numeroCompte": "C00123456",
+
+"titulaire": "Amadou Diallo",
+
+"type": "epargne",
+
+"solde": 1250000,
+
+"devise": "FCFA",
+
+"dateCreation": "2023-03-15T00:00:00Z",
+
+"statut": "bloque",
+
+"motifBlocage": "Inactivité de 30+ jours",
+
+"metadata": {
+
+"derniereModification": "2023-06-10T14:30:00Z",
+
+"version": 1
+
+}
+
+}
+
+}
+
+Response (404 Not Found)
+
+{
+
+"success": false,
+
+"error": {
+
+"code": "COMPTE_NOT_FOUND",
+
+"message": "Le compte avec l'ID spécifié n'existe pas",
+
+"details": {
+
+"compteId": "550e8400-e29b-41d4-a716-446655440000"
+
+}
+
+}
+
+}
+
+Realisation
+
+Créer la structure des routes dans routes/api.php
+
+Grouper par version (v1)
+
+Route Model Binding et Validation
+
+Creer des Ressource pour les donnees retournees par la Response
+
+Creer un Controller pour recuperer  la request et retourner la response
+
+Definir les Exceptions Personnalisees
+
+Documenter chaque route
+
+Appliquer la Securite
+
+
+Mettre à jour  les informations du client
+
+Lors de Modification des informations du client tous les champs sont optionnels .Cependant on devra avoir au moins un champ de modification.
+
+Base URL
+
+http://api.banque.example.com/api/v1
+
+Request-Header
+
+PATCH /api/v1/comptes/{compteId}
+
+Host: api.banque.example.com
+
+Authorization: Bearer {token}
+
+Accept: application/json
+
+Content-Type: application/json
+
+
+Exemple de Request
+
+PATCH /api/v1/comptes/550e8400-e29b-41d4-a716-446655440000
+
+Request-Body
+
+{
+
+"titulaire": "Amadou Diallo Junior",
+
+"informationsClient": {
+
+"telephone": "+221771234568"
+
+"email":""
+
+"password":""
+
+"nci":""
+
+}
+
+}
+
+Regles de Validation
+
+tous les champs sont optionnels .Cependant on devra avoir au moins un champ de modification
+
+Telephone est unique est respecte les criteres d'un telephone portale Senegalais
+
+Le email est unique
+
+
+Response (201 Created)
+{
+
+"success": true,
+
+"message": "Compte mis à jour avec succès",
+
+"data": {
+
+"id": "550e8400-e29b-41d4-a716-446655440000",
+
+"numeroCompte": "C00123456",
+
+"titulaire": "Amadou Diallo Junior",
+
+"type": "epargne",
+
+"solde": 1250000,
+
+"devise": "FCFA",
+
+"dateCreation": "2023-03-15T00:00:00Z",
+
+"statut": "bloque",
+
+"metadata": {
+
+"derniereModification": "2025-10-19T11:00:00Z",
+
+"version": 1
+
+}
+
+}
+
+}
+
+Realisation
+
+Creer un Controller pour recuperer  la request et retourner la response
+
+Créer la structure des routes dans routes/api.php
+
+Grouper par version (v1)
+
+Creer des Request Personnalises(Ajouter les règles de validation, Personnaliser les messages d'erreur)
+
+Documenter chaque route
+
+Appliquer la Securite
+
+contraintes
+
+1-les formats ne doivent pas etre répéter dans les controller on doit crée un trait qui centralise le format  de donnée retourné le format de donnée ne doit pas etre dans deux methode de controller mais crée un trait qui definie le format de succes et de response qui sera appeler par le controller donc le controller c'est pas a lui de formater la donnée, la donnée est formater par un trait au nom de RestResponse
+
+ne pas mettre les validation dans les controllers
+
+2-utiliser le niveau 3 de rest de 
+
+3-faites du auth2 
+
+4-crée des regles de validation personnalisé (par vous meme) : une regle qui valide le nci, une regle qui valide le telephone crée un request personnalisé qui permet de faire la validation (schemas zod)
+
+5- crée un  middleware qui va detecter que y'a un id sur la request et des qu'il recupere l'id c'est lui qui declenche la requete de recuperation
+
+6-definir des exceptions personnalisé
