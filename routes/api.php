@@ -1,23 +1,22 @@
 <?php
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
+/*
+|--------------------------------------------------------------------------
+| API Routes
+|--------------------------------------------------------------------------
+|
+| Here is where you can register API routes for your application. These
+| routes are loaded by the RouteServiceProvider and all of them will
+| be assigned to the "api" middleware group.
+|
+*/
 
 Route::prefix('v1')->group(function () {
-
-    Route::post('register', [App\Http\Controllers\Api\V1\AuthController::class, 'register'])->name('api.v1.register');
-    Route::post('login', [App\Http\Controllers\Api\V1\AuthController::class, 'login'])->name('api.v1.login');
-
-    Route::middleware(['auth:sanctum'])->group(function () {
-
-        Route::get('clients', [App\Http\Controllers\Api\V1\ClientController::class, 'index'])->name('api.v1.clients.index');
-
-        Route::apiResource('comptes', App\Http\Controllers\Api\V1\CompteController::class);
-
-        Route::get('profile', [App\Http\Controllers\Api\V1\ClientController::class, 'profile']);
-        Route::patch('profile', [App\Http\Controllers\Api\V1\ClientController::class, 'updateProfile']);
-
-        Route::post('logout', [App\Http\Controllers\Api\V1\AuthController::class, 'logout']);
-    });
+    // Routes utilisateur (authentification, profil)
+    require __DIR__.'/api/v1/user.php';
+    
+    // Routes des comptes
+    require __DIR__.'/api/v1/compte.php';
 });
